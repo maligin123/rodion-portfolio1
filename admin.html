@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Rodion Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:     #0a0a0a;
+  --bg2:    #111;
+  --bg3:    #161616;
+  --bg4:    #1c1c1c;
+  --gold:   #c9a96e;
+  --gold2:  #e8c97e;
+  --text:   #e8e4dc;
+  --muted:  #6b6560;
+  --border: #242424;
+  --red:    #c0392b;
+  --green:  #27ae60;
+}
+
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 300;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* LOGIN */
+#loginScreen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.login-box {
+  width: 360px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--gold);
+  padding: 52px 40px 44px;
+}
+.login-logo { font-family:'Cormorant Garamond',serif; font-size:2rem; font-weight:300; text-align:center; letter-spacing:0.1em; margin-bottom:4px; }
+.login-logo span { color:var(--gold); }
+.login-sub { font-size:0.6rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--muted); text-align:center; margin-bottom:40px; }
+.lf { margin-bottom:18px; }
+.lf label { display:block; font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+.lf input { width:100%; background:var(--bg3); border:1px solid var(--border); border-bottom-color:rgba(201,169,110,0.3); padding:13px 14px; color:var(--text); font-family:inherit; font-size:0.85rem; outline:none; transition:border-color .3s; }
+.lf input:focus { border-color:var(--gold); }
+.btn-login { width:100%; margin-top:8px; padding:15px; background:none; border:1px solid var(--gold); color:var(--gold); font-family:inherit; font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; cursor:pointer; transition:all .3s; }
+.btn-login:hover { background:var(--gold); color:var(--bg); }
+.login-error { font-size:0.7rem; color:var(--red); text-align:center; margin-top:14px; display:none; padding:10px; background:rgba(192,57,43,0.08); border:1px solid rgba(192,57,43,0.2); }
+
+/* SHELL */
+#adminPanel { display:none; }
+.shell { display:flex; min-height:100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  width:230px; flex-shrink:0;
+  background:var(--bg2); border-right:1px solid var(--border);
+  display:flex; flex-direction:column;
+  position:fixed; top:0; bottom:0; left:0;
+  overflow-y:auto; z-index:50;
+}
+.sb-logo { padding:28px 22px 24px; border-bottom:1px solid var(--border); }
+.sb-logo .name { font-family:'Cormorant Garamond',serif; font-size:1.3rem; font-weight:300; letter-spacing:0.08em; }
+.sb-logo .name span { color:var(--gold); }
+.sb-logo .sub { font-size:0.55rem; letter-spacing:0.25em; text-transform:uppercase; color:var(--muted); margin-top:3px; }
+.sb-section { padding:16px 14px 4px; }
+.sb-section-label { font-size:0.52rem; letter-spacing:0.3em; text-transform:uppercase; color:rgba(107,101,96,0.5); padding:0 6px 8px; }
+.sb-item { display:flex; align-items:center; gap:10px; padding:10px; font-size:0.72rem; color:var(--muted); cursor:pointer; border:1px solid transparent; transition:all .2s; margin-bottom:2px; user-select:none; }
+.sb-item .ico { font-size:0.9rem; width:18px; text-align:center; flex-shrink:0; }
+.sb-item:hover { background:var(--bg3); color:var(--text); }
+.sb-item.active { background:var(--bg3); color:var(--gold); border-color:rgba(201,169,110,0.12); }
+.sb-bottom { margin-top:auto; padding:16px 14px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:10px; }
+.sb-live { display:block; text-align:center; font-size:0.58rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted); text-decoration:none; padding:8px; border:1px solid var(--border); transition:all .3s; }
+.sb-live:hover { color:var(--gold); border-color:rgba(201,169,110,0.3); }
+.btn-logout { width:100%; padding:10px; background:none; border:1px solid rgba(192,57,43,0.25); color:rgba(192,57,43,0.6); font-family:inherit; font-size:0.6rem; letter-spacing:0.15em; text-transform:uppercase; cursor:pointer; transition:all .3s; }
+.btn-logout:hover { background:rgba(192,57,43,0.08); color:var(--red); border-color:rgba(192,57,43,0.5); }
+
+/* MAIN */
+.main { flex:1; margin-left:230px; min-height:100vh; display:flex; flex-direction:column; }
+.topbar { padding:20px 36px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; background:var(--bg2); position:sticky; top:0; z-index:40; }
+.topbar-title { font-family:'Cormorant Garamond',serif; font-size:1.4rem; font-weight:300; }
+.topbar-title em { color:var(--gold); font-style:normal; }
+.topbar-sub { font-size:0.62rem; letter-spacing:0.12em; color:var(--muted); margin-top:1px; }
+.content { padding:32px 36px; flex:1; }
+
+/* TABS */
+.tab-pane { display:none; }
+.tab-pane.active { display:block; }
+
+/* PANELS */
+.panel { background:var(--bg2); border:1px solid var(--border); border-top:1px solid rgba(201,169,110,0.25); padding:28px; margin-bottom:20px; }
+.panel-head { font-size:0.6rem; letter-spacing:0.25em; text-transform:uppercase; color:var(--gold); margin-bottom:22px; display:flex; align-items:center; gap:12px; }
+.panel-head::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* GRID ROWS */
+.row { display:grid; gap:16px; margin-bottom:16px; }
+.r2 { grid-template-columns:1fr 1fr; }
+.r3 { grid-template-columns:1fr 1fr 1fr; }
+.r1 { grid-template-columns:1fr; }
+
+/* FIELDS */
+.field { display:flex; flex-direction:column; gap:7px; }
+.field label { font-size:0.58rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--muted); }
+.field input,
+.field textarea,
+.field select {
+  width:100%; background:var(--bg3); border:1px solid var(--border);
+  border-bottom-color:rgba(201,169,110,0.2); padding:11px 13px;
+  color:var(--text); font-family:inherit; font-size:0.78rem; font-weight:300;
+  outline:none; transition:border-color .25s; -webkit-appearance:none;
+}
+.field input:focus, .field textarea:focus, .field select:focus { border-color:rgba(201,169,110,0.55); }
+.field textarea { resize:vertical; min-height:88px; }
+.field select { cursor:pointer; }
+.field select option { background:var(--bg3); color:var(--text); }
+input[type="color"] { padding:3px 6px; height:44px; cursor:pointer; }
+
+/* BUTTONS */
+.btn { display:inline-flex; align-items:center; gap:7px; padding:11px 24px; font-family:inherit; font-size:0.62rem; letter-spacing:0.15em; text-transform:uppercase; cursor:pointer; border:none; transition:all .25s; white-space:nowrap; }
+.btn-gold { background:var(--gold); color:var(--bg); border:1px solid var(--gold); }
+.btn-gold:hover { background:var(--gold2); }
+.btn-outline { background:none; border:1px solid var(--gold); color:var(--gold); }
+.btn-outline:hover { background:rgba(201,169,110,0.1); }
+.btn-ghost { background:none; border:1px solid var(--border); color:var(--muted); }
+.btn-ghost:hover { border-color:var(--gold); color:var(--gold); }
+.btn-danger { background:none; border:1px solid rgba(192,57,43,0.3); color:rgba(192,57,43,0.7); }
+.btn-danger:hover { background:rgba(192,57,43,0.1); color:var(--red); border-color:var(--red); }
+.btn-sm  { padding:8px 16px; font-size:0.6rem; }
+.btn-xs  { padding:5px 10px; font-size:0.55rem; }
+.btn-row { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; align-items:center; }
+
+/* STATS ROW */
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:24px; }
+.stat-card { background:var(--bg2); border:1px solid var(--border); border-bottom:2px solid rgba(201,169,110,0.2); padding:22px 20px 18px; }
+.stat-card .sn { font-family:'Cormorant Garamond',serif; font-size:2.2rem; font-weight:300; color:var(--gold); line-height:1; }
+.stat-card .sl { font-size:0.58rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--muted); margin-top:6px; }
+
+/* MEDIA URL */
+.media-row { display:flex; gap:10px; align-items:flex-end; }
+.media-row .field { flex:1; min-width:0; }
+.prev-box { width:72px; height:48px; flex-shrink:0; background:var(--bg3); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; overflow:hidden; font-size:0.52rem; color:var(--muted); text-align:center; padding:4px; line-height:1.3; }
+.prev-box img, .prev-box video, .prev-box iframe { width:100%; height:100%; object-fit:cover; display:block; border:none; }
+.media-err { display:none; margin-top:8px; padding:10px 14px; background:rgba(192,57,43,0.08); border:1px solid rgba(192,57,43,0.25); font-size:0.7rem; color:#e07070; line-height:1.7; }
+.media-err.show { display:block; }
+.media-ok  { display:none; margin-top:8px; padding:10px 14px; background:rgba(39,174,96,0.08); border:1px solid rgba(39,174,96,0.25); font-size:0.7rem; color:#6ddc9a; }
+.media-ok.show  { display:block; }
+.svc-badges { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.svc-tag { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; font-size:0.57rem; letter-spacing:0.1em; text-transform:uppercase; border:1px solid var(--border); color:var(--muted); background:var(--bg3); }
+.svc-tag.ok { border-color:var(--gold); color:var(--gold); background:rgba(201,169,110,0.06); }
+
+/* WORKS TABLE */
+.tbl-wrap { overflow-x:auto; }
+.tbl { width:100%; border-collapse:collapse; min-width:560px; }
+.tbl th { text-align:left; padding:10px 14px; font-size:0.57rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--border); font-weight:400; white-space:nowrap; }
+.tbl td { padding:12px 14px; border-bottom:1px solid rgba(36,36,36,0.7); vertical-align:middle; font-size:0.75rem; }
+.tbl tr:hover td { background:rgba(255,255,255,0.01); }
+.thumb-cell { width:70px; }
+.thumb-img { width:62px; height:38px; object-fit:cover; background:var(--bg3); display:block; }
+.thumb-ph  { width:62px; height:38px; background:var(--bg3); display:flex; align-items:center; justify-content:center; color:var(--muted); }
+.badge { display:inline-block; padding:3px 8px; font-size:0.52rem; letter-spacing:0.1em; text-transform:uppercase; }
+.b-video  { background:rgba(52,152,219,0.12); color:#5dade2; border:1px solid rgba(52,152,219,0.25); }
+.b-photo  { background:rgba(39,174,96,0.12);  color:#58d68d; border:1px solid rgba(39,174,96,0.25); }
+.b-design { background:rgba(201,169,110,0.12); color:var(--gold); border:1px solid rgba(201,169,110,0.25); }
+.td-act { display:flex; gap:6px; align-items:center; }
+
+/* SKILL ROWS */
+.skill-row { display:grid; grid-template-columns:44px 1fr 140px 1fr 44px; gap:10px; align-items:center; padding:10px 14px; background:var(--bg3); border:1px solid var(--border); margin-bottom:6px; }
+.skill-row input, .skill-row select { width:100%; background:var(--bg4); border:1px solid transparent; padding:7px 9px; color:var(--text); font-family:inherit; font-size:0.73rem; outline:none; transition:border-color .2s; }
+.skill-row input:focus, .skill-row select:focus { border-color:rgba(201,169,110,0.35); }
+.ico-inp { text-align:center; font-size:1.1rem; }
+.pct-wrap { display:flex; align-items:center; gap:8px; }
+.pct-wrap input[type=range] { flex:1; -webkit-appearance:none; height:2px; background:var(--border); outline:none; padding:0; }
+.pct-wrap input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:12px; height:12px; background:var(--gold); cursor:pointer; border-radius:50%; }
+.pct-lbl { font-size:0.6rem; color:var(--gold); width:34px; text-align:right; flex-shrink:0; }
+
+/* EXP CARDS */
+.exp-card { background:var(--bg3); border:1px solid var(--border); padding:22px; margin-bottom:12px; }
+.exp-card-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.exp-card-num { font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); }
+
+/* SOURCE GUIDE */
+.src-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
+.src-card { background:var(--bg3); border:1px solid var(--border); padding:16px; transition:border-color .2s; }
+.src-card:hover { border-color:rgba(201,169,110,0.25); }
+.src-name { font-size:0.7rem; font-weight:500; color:var(--text); margin-bottom:4px; display:flex; align-items:center; gap:7px; }
+.src-ico  { font-size:1.1rem; }
+.src-desc { font-size:0.62rem; color:var(--muted); line-height:1.7; margin-bottom:8px; }
+.src-link { font-size:0.58rem; color:var(--gold); text-decoration:none; letter-spacing:0.06em; }
+.src-link:hover { text-decoration:underline; }
+.src-free { display:inline-block; padding:2px 7px; font-size:0.5rem; letter-spacing:0.1em; text-transform:uppercase; margin-left:4px; }
+.sf-free { background:rgba(39,174,96,0.15);  color:#6ddc9a; border:1px solid rgba(39,174,96,0.2); }
+.sf-paid { background:rgba(201,169,110,0.12); color:var(--gold); border:1px solid rgba(201,169,110,0.2); }
+
+/* TOAST */
+.toast { position:fixed; bottom:28px; right:28px; z-index:999; display:none; align-items:center; gap:10px; padding:14px 24px; font-size:0.72rem; letter-spacing:0.06em; box-shadow:0 8px 30px rgba(0,0,0,.5); }
+.toast.success { background:var(--green); color:#fff; }
+.toast.error   { background:var(--red);   color:#fff; }
+.toast.show    { display:flex; }
+
+/* HAMBURGER */
+.hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding:6px; background:none; border:none; }
+.hamburger span { width:22px; height:1px; background:var(--text); display:block; }
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:49; }
+.overlay.show { display:block; }
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .sidebar { position:fixed; left:-230px; transition:left .3s; }
+  .sidebar.open { left:0; }
+  .main { margin-left:0; }
+  .stats-row { grid-template-columns:1fr 1fr; }
+  .topbar { padding:16px 20px; }
+  .content { padding:24px 20px; }
+  .r2 { grid-template-columns:1fr; }
+  .r3 { grid-template-columns:1fr 1fr; }
+  .hamburger { display:flex; }
+  .skill-row { grid-template-columns:40px 1fr 120px 40px; }
+}
+@media(max-width:540px){
+  .stats-row { grid-template-columns:1fr 1fr; }
+  .r3 { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="toast success" id="toast">✓ Saved</div>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">R<span>.</span>ODIN</div>
+    <div class="login-sub">Admin Panel · Secure Access</div>
+    <div class="lf">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn-login" onclick="doLogin()">Enter Admin Panel</button>
+    <div class="login-error" id="loginErr">⚠ Wrong password. Try again.</div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="adminPanel">
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+<div class="shell">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="name">R<span>.</span>ODIN</div>
+      <div class="sub">Admin Panel</div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-section-label">Content</div>
+      <div class="sb-item active" data-tab="dashboard" onclick="goTab(this)"><span class="ico">◈</span>Dashboard</div>
+      <div class="sb-item" data-tab="works"      onclick="goTab(this)"><span class="ico">▤</span>Works / Projects</div>
+      <div class="sb-item" data-tab="about"      onclick="goTab(this)"><span class="ico">◉</span>About Me</div>
+      <div class="sb-item" data-tab="skills"     onclick="goTab(this)"><span class="ico">◫</span>Skills & Programs</div>
+      <div class="sb-item" data-tab="experience" onclick="goTab(this)"><span class="ico">◷</span>Experience</div>
+      <div class="sb-item" data-tab="contact"    onclick="goTab(this)"><span class="ico">✉</span>Contacts</div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-section-label">Settings</div>
+      <div class="sb-item" data-tab="site"     onclick="goTab(this)"><span class="ico">⚙</span>Site Settings</div>
+      <div class="sb-item" data-tab="social"   onclick="goTab(this)"><span class="ico">⬡</span>Social Links</div>
+      <div class="sb-item" data-tab="sources"  onclick="goTab(this)"><span class="ico">☁</span>Media Sources</div>
+      <div class="sb-item" data-tab="security" onclick="goTab(this)"><span class="ico">⬟</span>Security</div>
+    </div>
+    <div class="sb-bottom">
+      <a class="sb-live" href="index.html" target="_blank">↗ View Live Site</a>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="tbTitle">Dashboard <em>·</em> Overview</div>
+        <div class="topbar-sub"  id="tbSub">Welcome back, Rodion</div>
+      </div>
+      <button class="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="tab-pane active" id="tab-dashboard">
+        <div class="stats-row">
+          <div class="stat-card"><div class="sn" id="ds-works">0</div><div class="sl">Projects</div></div>
+          <div class="stat-card"><div class="sn" id="ds-skills">0</div><div class="sl">Skills</div></div>
+          <div class="stat-card"><div class="sn">5</div><div class="sl">Years Exp.</div></div>
+          <div class="stat-card"><div class="sn" id="ds-exp">0</div><div class="sl">Exp. Entries</div></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">⚡ Quick Add via URL</div>
+          <p style="font-size:.72rem;color:var(--muted);line-height:1.9;margin-bottom:20px;">
+            Paste a link from <strong style="color:var(--text)">Cloudinary, Google Drive, Dropbox, Vimeo, YouTube, ImgBB, Imgur</strong> or any direct image/video URL — instantly adds to portfolio.
+          </p>
+          <div class="r1 row">
+            <div class="field">
+              <label>Media URL</label>
+              <div class="media-row">
+                <div class="field" style="flex:1"><input type="url" id="q-url" placeholder="https://res.cloudinary.com/... or vimeo.com/... or drive.google.com/..." oninput="handleUrl(this,'q-prev','q-err','q-ok','q-bdg')"></div>
+                <div class="prev-box" id="q-prev">Preview</div>
+              </div>
+              <div class="svc-badges" id="q-bdg"></div>
+              <div class="media-err" id="q-err"></div>
+              <div class="media-ok"  id="q-ok"></div>
+            </div>
+          </div>
+          <div class="r2 row">
+            <div class="field"><label>Title</label><input type="text" id="q-title" placeholder="Project title"></div>
+            <div class="field">
+              <label>Category</label>
+              <select id="q-cat">
+                <option value="video">Video Editing</option>
+                <option value="photo">Photography</option>
+                <option value="design">Graphic Design</option>
+                <option value="motion">Motion Design</option>
+                <option value="commercial">Commercial</option>
+                <option value="camera">Cinematography</option>
+                <option value="color">Color Grading</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-gold" onclick="quickAdd()">+ Add to Portfolio</button>
+            <span style="font-size:.62rem;color:var(--muted)">or <span style="color:var(--gold);cursor:pointer" onclick="goTabName('works')">Works tab</span> for full options</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">Recent Projects</div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th class="thumb-cell">Thumb</th><th>Title</th><th>Category</th><th>Type</th><th>Del</th></tr></thead>
+              <tbody id="dash-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- WORKS -->
+      <div class="tab-pane" id="tab-works">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:16px;">
+          <button class="btn btn-gold" onclick="showWorkForm()">+ Add New Work</button>
+        </div>
+        <div class="panel" id="work-form" style="display:none;">
+          <div class="panel-head" id="wf-head">New Work</div>
+          <div class="r2 row">
+            <div class="field"><label>Project Title *</label><input type="text" id="w-title" placeholder="Cinematic Brand Film 2024"></div>
+            <div class="field"><label>Category</label>
+              <select id="w-cat">
+                <option value="video">Video Editing</option><option value="photo">Photography</option>
+                <option value="design">Graphic Design</option><option value="motion">Motion Design</option>
+                <option value="commercial">Commercial</option><option value="camera">Cinematography</option>
+                <option value="color">Color Grading</option>
+              </select>
+            </div>
+          </div>
+          <div class="r1 row">
+            <div class="field">
+              <label>Thumbnail / Image URL</label>
+              <div class="media-row">
+                <div class="field" style="flex:1"><input type="url" id="w-thumb" placeholder="https://... (Cloudinary, Drive, ImgBB, direct .jpg ...)" oninput="handleUrl(this,'w-tp','w-te','w-to','w-tb')"></div>
+                <div class="prev-box" id="w-tp">Preview</div>
+              </div>
+              <div class="svc-badges" id="w-tb"></div>
+              <div class="media-err" id="w-te"></div>
+              <div class="media-ok"  id="w-to"></div>
+            </div>
+          </div>
+          <div class="r1 row">
+            <div class="field">
+              <label>Video URL — optional (YouTube, Vimeo, Cloudinary .mp4…)</label>
+              <div class="media-row">
+                <div class="field" style="flex:1"><input type="url" id="w-video" placeholder="https://vimeo.com/... or youtube.com/watch?v=..." oninput="handleUrl(this,'w-vp','w-ve','w-vo','w-vb')"></div>
+                <div class="prev-box" id="w-vp">Preview</div>
+              </div>
+              <div class="svc-badges" id="w-vb"></div>
+              <div class="media-err" id="w-ve"></div>
+              <div class="media-ok"  id="w-vo"></div>
+            </div>
+          </div>
+          <div class="r1 row"><div class="field"><label>Description</label><textarea id="w-desc" placeholder="Brief description…"></textarea></div></div>
+          <div class="r3 row">
+            <div class="field"><label>Year</label><input type="text" id="w-year" placeholder="2024"></div>
+            <div class="field"><label>Client</label><input type="text" id="w-client" placeholder="Company name"></div>
+            <div class="field"><label>Feature First</label>
+              <select id="w-feat"><option value="no">No</option><option value="yes">Yes</option></select>
+            </div>
+          </div>
+          <div class="r1 row"><div class="field"><label>Tags</label><input type="text" id="w-tags" placeholder="cinematic, brand, commercial"></div></div>
+          <input type="hidden" id="w-eid">
+          <div class="btn-row">
+            <button class="btn btn-gold" onclick="saveWork()">Save Work</button>
+            <button class="btn btn-ghost" onclick="hideWorkForm()">Cancel</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">All Works (<span id="w-count">0</span>)</div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th class="thumb-cell">Thumb</th><th>Title</th><th>Category</th><th>Type</th><th>Year</th><th>Actions</th></tr></thead>
+              <tbody id="works-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABOUT -->
+      <div class="tab-pane" id="tab-about">
+        <div class="panel">
+          <div class="panel-head">Personal Info</div>
+          <div class="r2 row">
+            <div class="field"><label>Full Name</label><input type="text" id="a-name" value="Rodion"></div>
+            <div class="field"><label>Role / Titles</label><input type="text" id="a-role" value="Editor · Graphic Designer · Cameraman"></div>
+          </div>
+          <div class="r2 row">
+            <div class="field"><label>Years of Experience</label><input type="number" id="a-years" value="5"></div>
+            <div class="field"><label>Projects Count</label><input type="text" id="a-projects" value="120+"></div>
+          </div>
+          <div class="r1 row"><div class="field"><label>Quote / Tagline</label><input type="text" id="a-bio" value="I don't just edit footage — I sculpt time, rhythm, and emotion into a single coherent visual language."></div></div>
+          <div class="r1 row"><div class="field"><label>Main Text</label><textarea id="a-text">With over 5 years of professional experience spanning video editing, graphic design, and cinematography, I bring a multi-disciplinary eye to every project.</textarea></div></div>
+          <div class="r1 row">
+            <div class="field">
+              <label>Profile Photo URL</label>
+              <div class="media-row">
+                <div class="field" style="flex:1"><input type="url" id="a-photo" placeholder="https://..." oninput="handleUrl(this,'a-pp','a-pe','a-po','a-pb')"></div>
+                <div class="prev-box" id="a-pp">Photo</div>
+              </div>
+              <div class="svc-badges" id="a-pb"></div>
+              <div class="media-err" id="a-pe"></div>
+              <div class="media-ok"  id="a-po"></div>
+            </div>
+          </div>
+          <div class="btn-row"><button class="btn btn-gold" onclick="saveAbout()">Save About</button></div>
+        </div>
+      </div>
+
+      <!-- SKILLS -->
+      <div class="tab-pane" id="tab-skills">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:16px;"><button class="btn btn-gold" onclick="addSkill()">+ Add Skill</button></div>
+        <div class="panel">
+          <div class="panel-head">All Skills & Programs</div>
+          <div style="display:grid;grid-template-columns:44px 1fr 140px 1fr 44px;gap:10px;padding:4px 14px 10px;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);">
+            <span>Icon</span><span>Name</span><span>Level</span><span>Proficiency</span><span></span>
+          </div>
+          <div id="skills-list"></div>
+          <div class="btn-row"><button class="btn btn-gold" onclick="saveSkills()">Save All Skills</button></div>
+        </div>
+      </div>
+
+      <!-- EXPERIENCE -->
+      <div class="tab-pane" id="tab-experience">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:16px;"><button class="btn btn-gold" onclick="addExp()">+ Add Entry</button></div>
+        <div class="panel">
+          <div class="panel-head">Career Timeline</div>
+          <div id="exp-list"></div>
+          <div class="btn-row"><button class="btn btn-gold" onclick="saveExp()">Save Experience</button></div>
+        </div>
+      </div>
+
+      <!-- CONTACT -->
+      <div class="tab-pane" id="tab-contact">
+        <div class="panel">
+          <div class="panel-head">Contact Details</div>
+          <div class="r2 row">
+            <div class="field"><label>Email</label><input type="email" id="c-email" placeholder="rodion@email.com"></div>
+            <div class="field"><label>Phone</label><input type="tel"   id="c-phone" placeholder="+7 000 000 00 00"></div>
+          </div>
+          <div class="r2 row">
+            <div class="field"><label>City / Location</label><input type="text" id="c-city" placeholder="Moscow, Russia"></div>
+            <div class="field"><label>Status</label>
+              <select id="c-status">
+                <option>Available for projects</option>
+                <option>Busy · Limited availability</option>
+                <option>Not available currently</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row"><button class="btn btn-gold" onclick="saveContact()">Save Contacts</button></div>
+        </div>
+      </div>
+
+      <!-- SITE SETTINGS -->
+      <div class="tab-pane" id="tab-site">
+        <div class="panel">
+          <div class="panel-head">Identity & SEO</div>
+          <div class="r2 row">
+            <div class="field"><label>Browser Tab Title</label><input type="text" id="s-title" value="Rodion — Editor & Visual Designer"></div>
+            <div class="field"><label>Logo Text</label><input type="text" id="s-logo" value="R.ODIN"></div>
+          </div>
+          <div class="r1 row"><div class="field"><label>Meta Description (SEO)</label><textarea id="s-meta" style="min-height:60px">Professional video editor, graphic designer and cameraman. 5 years of experience.</textarea></div></div>
+          <div class="r2 row">
+            <div class="field"><label>Availability Badge</label><input type="text" id="s-avail" value="Available for projects · 2024"></div>
+            <div class="field"><label>Accent Color</label><input type="color" id="s-color" value="#c9a96e" style="padding:3px 6px;height:44px;cursor:pointer;"></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-gold" onclick="saveSite()">Save Settings</button></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">Hero Statistics</div>
+          <div class="r2 row">
+            <div class="field"><label>Stat 1 Number</label><input type="text" id="st1n" value="5"></div>
+            <div class="field"><label>Stat 1 Label</label><input type="text" id="st1l" value="Years Exp."></div>
+          </div>
+          <div class="r2 row">
+            <div class="field"><label>Stat 2 Number</label><input type="text" id="st2n" value="120+"></div>
+            <div class="field"><label>Stat 2 Label</label><input type="text" id="st2l" value="Projects"></div>
+          </div>
+          <div class="r2 row">
+            <div class="field"><label>Stat 3 Number</label><input type="text" id="st3n" value="60+"></div>
+            <div class="field"><label>Stat 3 Label</label><input type="text" id="st3l" value="Clients"></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-gold" onclick="saveStats()">Save Stats</button></div>
+        </div>
+      </div>
+
+      <!-- SOCIAL -->
+      <div class="tab-pane" id="tab-social">
+        <div class="panel">
+          <div class="panel-head">Social Media</div>
+          <div class="r2 row">
+            <div class="field"><label>Instagram</label><input type="url" id="so-ig" placeholder="https://instagram.com/yourname"></div>
+            <div class="field"><label>Telegram</label><input type="url" id="so-tg" placeholder="https://t.me/yourname"></div>
+          </div>
+          <div class="r2 row">
+            <div class="field"><label>YouTube</label><input type="url" id="so-yt" placeholder="https://youtube.com/@yourname"></div>
+            <div class="field"><label>Vimeo</label><input type="url" id="so-vm" placeholder="https://vimeo.com/yourname"></div>
+          </div>
+          <div class="r2 row">
+            <div class="field"><label>Behance</label><input type="url" id="so-be" placeholder="https://behance.net/yourname"></div>
+            <div class="field"><label>LinkedIn</label><input type="url" id="so-li" placeholder="https://linkedin.com/in/yourname"></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-gold" onclick="saveSocial()">Save Social</button></div>
+        </div>
+      </div>
+
+      <!-- MEDIA SOURCES -->
+      <div class="tab-pane" id="tab-sources">
+        <div class="panel">
+          <div class="panel-head">☁ Where to Host Your Media</div>
+          <p style="font-size:.73rem;color:var(--muted);line-height:1.9;margin-bottom:24px;">Upload your photos and videos to any of these services, copy the link, paste into admin panel — the site shows it automatically.</p>
+
+          <div style="font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;">📸 Images & Photos</div>
+          <div class="src-grid" style="margin-bottom:28px;">
+            <div class="src-card"><div class="src-name"><span class="src-ico">☁</span>Cloudinary<span class="src-free sf-free">Free 25GB</span></div><div class="src-desc">Best option. Upload → copy URL directly. Supports auto-resize and optimization. Recommended for everything.</div><a class="src-link" href="https://cloudinary.com" target="_blank">→ cloudinary.com</a></div>
+            <div class="src-card"><div class="src-name"><span class="src-ico">🖼</span>ImgBB<span class="src-free sf-free">Free</span></div><div class="src-desc">Simple image hosting. Upload → copy "Direct link" (ends .jpg/.png). Works perfectly for thumbnails.</div><a class="src-link" href="https://imgbb.com" target="_blank">→ imgbb.com</a></div>
+            <div class="src-card"><div class="src-name"><span class="src-ico">📌</span>Imgur<span class="src-free sf-free">Free</span></div><div class="src-desc">Popular image host. Upload → Share → copy direct link. Very fast CDN. Zero registration needed.</div><a class="src-link" href="https://imgur.com" target="_blank">→ imgur.com</a></div>
+            <div class="src-card"><div class="src-name"><span class="src-ico">💾</span>Google Drive<span class="src-free sf-free">Free 15GB</span></div><div class="src-desc">Upload → Share → Anyone with link → paste URL here. Admin auto-converts to direct image link.</div><a class="src-link" href="https://drive.google.com" target="_blank">→ drive.google.com</a></div>
+            <div class="src-card"><div class="src-name"><span class="src-ico">📦</span>Dropbox<span class="src-free sf-free">Free 2GB</span></div><div class="src-desc">Upload → Share → copy link → change <code style="color:var(--gold)">dl=0</code> to <code style="color:var(--gold)">raw=1</code>. Admin handles this automatically.</div><a class="src-link" href="https://dropbox.com" target="_blank">→ dropbox.com</a></div>
+            <div class="src-card"><div class="src-name"><span class="src-ico">🗄</span>Backblaze B2<span class="src-free sf-free">Free 10GB</span></div><div class="src-desc">S3-compatible cloud storage. Great for large photo batches. Free 10GB + very cheap beyond that.</div><a class="src-link" href="https://backblaze.com" target="_blank">→ backblaze.com</a></div>
+          </div>
+
+          <div style="font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;">🎬 Videos</div>
+          <div class="src-grid" style="margin-bottom:28px;">
+            <div class="src-card"><div class="src-name"><span class="src-ico">☁</span>Cloudinary<span class="src-free sf-free">Free 25GB</span></div><div class="src-desc">Upload .mp4 → get CDN link. Auto-compressed. Up to 100MB free. Best for portfolio clips.</div><a class="src-link" href="https://cloudinary.com" target="_blank">→ cloudinary.com</a></div>
+            <div class="src-card"><div class="src-name"><span class="src-ico">🎥</span>Vimeo<span class="src-free sf-free">Free basic</span></div><div class="src-desc">Professional video host. Paste vimeo.com/VIDEOID — auto-embeds as player. Clean and ad-free. Ideal for portfolio.</div><a class="src-link" href="https://vimeo.com" target="_blank">→ vimeo.com</a></div>
+            <div class="src-card"><div class="src-name"><span class="src-ico">▶</span>YouTube<span class="src-free sf-free">Free</span></div><div class="src-desc">Unlimited uploads. Paste youtube.com/watch?v=ID or youtu.be/ID — auto-embeds with player.</div><a class="src-link" href="https://youtube.com" target="_blank">→ youtube.com</a></div>
+            <div class="src-card"><div class="src-name"><span class="src-ico">💾</span>Google Drive<span class="src-free sf-free">Free 15GB</span></div><div class="src-desc">Upload video → Share → paste link here. Admin converts Google Drive video links automatically.</div><a class="src-link" href="https://drive.google.com" target="_blank">→ drive.google.com</a></div>
+            <div class="src-card"><div class="src-name"><span class="src-ico">📂</span>Bunny CDN<span class="src-free sf-paid">Cheap paid</span></div><div class="src-desc">~$0.01/GB/month. Best for large 4K video files. Global CDN, very fast.</div><a class="src-link" href="https://bunny.net" target="_blank">→ bunny.net</a></div>
+            <div class="src-card"><div class="src-name"><span class="src-ico">🌊</span>Mux<span class="src-free sf-paid">Free trial</span></div><div class="src-desc">Professional video API with adaptive streaming. Used by major platforms. Generous free trial.</div><a class="src-link" href="https://mux.com" target="_blank">→ mux.com</a></div>
+          </div>
+
+          <div class="panel" style="background:var(--bg3);margin:0;">
+            <div class="panel-head">Step-by-step: how to get the link</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px 32px;">
+              <div><div style="font-size:.62rem;color:var(--gold);margin-bottom:5px;letter-spacing:.1em;">Cloudinary</div><div style="font-size:.7rem;color:var(--muted);line-height:1.8;">1. Upload in Media Library<br>2. Click file → Copy URL<br>3. Paste here ✓</div></div>
+              <div><div style="font-size:.62rem;color:var(--gold);margin-bottom:5px;letter-spacing:.1em;">Google Drive</div><div style="font-size:.7rem;color:var(--muted);line-height:1.8;">1. Upload → Right click → Share<br>2. "Anyone with the link" → Copy<br>3. Paste here — auto converts ✓</div></div>
+              <div><div style="font-size:.62rem;color:var(--gold);margin-bottom:5px;letter-spacing:.1em;">Dropbox</div><div style="font-size:.7rem;color:var(--muted);line-height:1.8;">1. Upload → Share → Copy link<br>2. Paste here as-is<br>3. Admin auto-fixes the URL ✓</div></div>
+              <div><div style="font-size:.62rem;color:var(--gold);margin-bottom:5px;letter-spacing:.1em;">Vimeo / YouTube</div><div style="font-size:.7rem;color:var(--muted);line-height:1.8;">1. Copy the video page URL<br>2. Paste here as-is<br>3. Auto-embeds as video player ✓</div></div>
+              <div><div style="font-size:.62rem;color:var(--gold);margin-bottom:5px;letter-spacing:.1em;">ImgBB / Imgur</div><div style="font-size:.7rem;color:var(--muted);line-height:1.8;">1. Upload image<br>2. Copy "Direct link" (.jpg/.png)<br>3. Paste here ✓</div></div>
+              <div><div style="font-size:.62rem;color:var(--gold);margin-bottom:5px;letter-spacing:.1em;">Any direct URL</div><div style="font-size:.7rem;color:var(--muted);line-height:1.8;">Any URL ending in .jpg .png .webp .mp4 .mov .webm works directly — no conversion needed ✓</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECURITY -->
+      <div class="tab-pane" id="tab-security">
+        <div class="panel">
+          <div class="panel-head">Change Password</div>
+          <div class="r1 row"><div class="field"><label>Current Password</label><input type="password" id="sec-cur" placeholder="Current password"></div></div>
+          <div class="r2 row">
+            <div class="field"><label>New Password</label><input type="password" id="sec-new" placeholder="Min 6 characters"></div>
+            <div class="field"><label>Confirm Password</label><input type="password" id="sec-conf" placeholder="Repeat new password"></div>
+          </div>
+          <div id="sec-msg" style="display:none;font-size:.72rem;padding:10px 14px;margin-top:4px;"></div>
+          <div class="btn-row"><button class="btn btn-gold" onclick="changePass()">Update Password</button></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">Backup & Restore</div>
+          <p style="font-size:.72rem;color:var(--muted);line-height:1.9;margin-bottom:16px;">Export all portfolio data as JSON. Import to restore on any device.</p>
+          <div class="btn-row">
+            <button class="btn btn-outline" onclick="exportData()">⬇ Export JSON</button>
+            <button class="btn btn-ghost"   onclick="document.getElementById('imp-file').click()">⬆ Import JSON</button>
+          </div>
+          <input type="file" id="imp-file" accept=".json" style="display:none" onchange="importData(event)">
+        </div>
+        <div class="panel" style="border-top-color:rgba(192,57,43,0.4);">
+          <div class="panel-head" style="color:var(--red)">Danger Zone</div>
+          <p style="font-size:.72rem;color:var(--muted);line-height:1.9;margin-bottom:16px;">Reset all content to defaults. Cannot be undone.</p>
+          <button class="btn btn-danger" onclick="resetAll()">⚠ Reset All Content</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+// ─── STORAGE ───────────────────────────────
+const S = {
+  get:(k,d)=>{ try{ const v=localStorage.getItem('p_'+k); return v?JSON.parse(v):d; }catch(e){return d;} },
+  set:(k,v)=>localStorage.setItem('p_'+k,JSON.stringify(v))
+};
+
+// ─── AUTH ──────────────────────────────────
+const PK='rodion_pwd';
+const getPass=()=>localStorage.getItem(PK)||'rodion2024';
+
+function doLogin(){
+  if(document.getElementById('loginPass').value===getPass()){
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('adminPanel').style.display='block';
+    init();
+  } else {
+    const e=document.getElementById('loginErr');
+    e.style.display='block';
+    setTimeout(()=>e.style.display='none',3000);
+  }
+}
+function doLogout(){
+  document.getElementById('adminPanel').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginPass').value='';
+}
+
+// ─── TABS ──────────────────────────────────
+const TITLES={
+  dashboard:['Dashboard · Overview','Welcome back, Rodion'],
+  works:['Works · Projects','Manage your portfolio'],
+  about:['About · Me','Edit personal information'],
+  skills:['Skills · Programs','Tools and expertise'],
+  experience:['Experience · Career','Professional timeline'],
+  contact:['Contact · Info','Your contact details'],
+  site:['Site · Settings','Global configuration'],
+  social:['Social · Links','Your social profiles'],
+  sources:['Media · Sources','Where to host your files'],
+  security:['Security · Access','Password and backup'],
+};
+function goTab(el){
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  const n=el.dataset.tab;
+  document.getElementById('tab-'+n).classList.add('active');
+  const t=TITLES[n]||[n,''];
+  document.getElementById('tbTitle').innerHTML=t[0].replace('·','<em>·</em>');
+  document.getElementById('tbSub').textContent=t[1];
+  closeSidebar();
+}
+function goTabName(n){ const el=document.querySelector(`.sb-item[data-tab="${n}"]`); if(el)goTab(el); }
+
+// ─── SIDEBAR ───────────────────────────────
+function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('open'); document.getElementById('overlay').classList.toggle('show'); }
+function closeSidebar(){ document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('show'); }
+
+// ─── TOAST ─────────────────────────────────
+function toast(msg,type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=(type==='success'?'✓ ':'⚠ ')+msg;
+  t.className=`toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ─── URL DETECTION ─────────────────────────
+function detectSvc(url){
+  if(!url) return null;
+  if(/cloudinary\.com/.test(url)) return {name:'Cloudinary',type:/\.(mp4|webm|mov)/i.test(url)?'video':'image',ok:true};
+  if(/youtube\.com|youtu\.be/.test(url)) return {name:'YouTube',type:'embed',ok:true};
+  if(/vimeo\.com/.test(url)) return {name:'Vimeo',type:'embed',ok:true};
+  if(/drive\.google\.com/.test(url)) return {name:'Google Drive',type:'drive',ok:true};
+  if(/dropbox\.com/.test(url)) return {name:'Dropbox',type:'dropbox',ok:true};
+  if(/imgbb\.com|ibb\.co/.test(url)) return {name:'ImgBB',type:'image',ok:true};
+  if(/imgur\.com/.test(url)) return {name:'Imgur',type:'image',ok:true};
+  if(/\.(jpg|jpeg|png|webp|gif|avif)(\?.*)?$/i.test(url)) return {name:'Direct Image',type:'image',ok:true};
+  if(/\.(mp4|webm|mov|avi)(\?.*)?$/i.test(url)) return {name:'Direct Video',type:'video',ok:true};
+  if(url.startsWith('http')) return {name:'Unknown',type:'unknown',ok:false};
+  return null;
+}
+
+function normalizeUrl(url,svc){
+  if(!svc) return url;
+  if(svc.type==='drive'){ const m=url.match(/\/d\/([a-zA-Z0-9_-]+)/); if(m) return `https://drive.google.com/uc?export=view&id=${m[1]}`; }
+  if(svc.type==='dropbox'){ return url.replace('www.dropbox.com','dl.dropboxusercontent.com').replace('?dl=0','').replace('?raw=1',''); }
+  return url;
+}
+
+function getEmbed(url){
+  let m=url.match(/[?&]v=([^&]+)/); if(m) return `https://www.youtube.com/embed/${m[1]}`;
+  m=url.match(/youtu\.be\/([^?]+)/); if(m) return `https://www.youtube.com/embed/${m[1]}`;
+  m=url.match(/vimeo\.com\/(\d+)/); if(m) return `https://player.vimeo.com/video/${m[1]}`;
+  return null;
+}
+
+function handleUrl(input,prevId,errId,okId,bdgId){
+  const url=input.value.trim();
+  const prev=document.getElementById(prevId);
+  const err=document.getElementById(errId);
+  const ok=document.getElementById(okId);
+  const bdg=document.getElementById(bdgId);
+
+  err.classList.remove('show'); ok.classList.remove('show');
+  prev.innerHTML='<span style="font-size:.52rem;color:var(--muted);padding:4px;text-align:center;line-height:1.3">Preview</span>';
+  if(bdg) bdg.innerHTML='';
+  if(!url) return;
+
+  const svc=detectSvc(url);
+  if(bdg&&svc) bdg.innerHTML=`<span class="svc-tag ok">${svc.name} · ${svc.type}</span>`;
+
+  if(!svc||svc.type==='unknown'){
+    err.innerHTML=`⚠ Unrecognised URL format.<br>Supported: <strong>Cloudinary · Google Drive · Dropbox · Vimeo · YouTube · ImgBB · Imgur</strong> — or any direct <strong>.jpg / .png / .mp4</strong> link.<br><span style="color:var(--gold);cursor:pointer" onclick="goTabName('sources')">→ See Media Sources guide</span>`;
+    err.classList.add('show'); return;
+  }
+
+  const norm=normalizeUrl(url,svc);
+
+  if(svc.type==='embed'){
+    const em=getEmbed(url);
+    if(em){ prev.innerHTML=`<iframe src="${em}" style="width:100%;height:100%;border:none" allowfullscreen></iframe>`; }
+    ok.textContent=`✓ ${svc.name} video — will embed as player`; ok.classList.add('show'); return;
+  }
+  if(svc.type==='video'){
+    prev.innerHTML=`<video src="${norm}" style="width:100%;height:100%;object-fit:cover" muted playsinline></video>`;
+    ok.textContent=`✓ ${svc.name} — direct video URL`; ok.classList.add('show'); return;
+  }
+  // image / drive / dropbox
+  const img=new Image();
+  img.onload=()=>{
+    prev.innerHTML=`<img src="${norm}" style="width:100%;height:100%;object-fit:cover">`;
+    ok.textContent=`✓ ${svc.name} — image loaded`; ok.classList.add('show'); err.classList.remove('show');
+  };
+  img.onerror=()=>{
+    err.innerHTML=`⚠ Could not load image.<br>Make sure the file is <strong>public / "Anyone with link"</strong>.<br>Try <strong>Cloudinary</strong> or <strong>ImgBB</strong> for guaranteed direct links.<br><span style="color:var(--gold);cursor:pointer" onclick="goTabName('sources')">→ Media Sources guide</span>`;
+    err.classList.add('show');
+    prev.innerHTML='<span style="font-size:.52rem;color:var(--red);padding:4px;text-align:center">Failed</span>';
+  };
+  img.src=norm;
+}
+
+// ─── DEFAULTS ──────────────────────────────
+const DEF_WORKS=[
+  {id:1,title:'Cinematic Reel 2024',cat:'Video Editing',type:'video',thumb:'',video:'',desc:'',year:'2024',client:'',tags:'reel'},
+  {id:2,title:'Urban Photography Series',cat:'Photography',type:'photo',thumb:'',video:'',desc:'',year:'2024',client:'',tags:'urban'},
+  {id:3,title:'Brand Identity Motion',cat:'Motion Design',type:'design',thumb:'',video:'',desc:'',year:'2023',client:'',tags:'brand'},
+  {id:4,title:'Commercial Product Film',cat:'Commercial',type:'video',thumb:'',video:'',desc:'',year:'2023',client:'',tags:'commercial'},
+  {id:5,title:'Portrait Retouching',cat:'Photography',type:'photo',thumb:'',video:'',desc:'',year:'2024',client:'',tags:'portrait'},
+  {id:6,title:'Visual Campaign 2023',cat:'Graphic Design',type:'design',thumb:'',video:'',desc:'',year:'2023',client:'',tags:'campaign'},
+];
+const DEF_SKILLS=[
+  {icon:'🎬',name:'Adobe Premiere Pro',level:'Expert',pct:97},
+  {icon:'✨',name:'After Effects',level:'Expert',pct:95},
+  {icon:'🖌',name:'Photoshop',level:'Expert',pct:96},
+  {icon:'📐',name:'Illustrator',level:'Advanced',pct:85},
+  {icon:'🎨',name:'DaVinci Resolve',level:'Expert',pct:92},
+  {icon:'📦',name:'Cinema 4D',level:'Advanced',pct:78},
+  {icon:'🌐',name:'Figma / Adobe XD',level:'Advanced',pct:80},
+  {icon:'📷',name:'Lightroom Classic',level:'Expert',pct:94},
+  {icon:'🎵',name:'Adobe Audition',level:'Intermediate',pct:70},
+  {icon:'🖥',name:'Final Cut Pro',level:'Advanced',pct:82},
+  {icon:'🔲',name:'InDesign',level:'Advanced',pct:76},
+  {icon:'🎯',name:'Motion Graphics',level:'Expert',pct:93},
+  {icon:'🎞',name:'Color Grading',level:'Expert',pct:95},
+  {icon:'🔊',name:'Sound Design',level:'Advanced',pct:75},
+  {icon:'📡',name:'3D Compositing',level:'Intermediate',pct:68},
+  {icon:'🏗',name:'VFX / Green Screen',level:'Advanced',pct:82},
+];
+const DEF_EXP=[
+  {year:'2022 — Present',role:'Senior Video Editor & Motion Designer',company:'Freelance',desc:'Working with international brands, music artists, and production companies.'},
+  {year:'2020 — 2022',role:'Video Editor & Graphic Designer',company:'Creative Studio',desc:'Led post-production for advertising campaigns, corporate films, and social media content.'},
+  {year:'2019 — 2020',role:'Junior Editor & Cameraman',company:'Media Production',desc:'Started career shooting and editing content for TV commercials and branded videos.'},
+];
+
+// ─── WORKS ─────────────────────────────────
+let works=[];
+function loadWorks(){ works=S.get('works',DEF_WORKS); renderWorksTbl(); renderDashTbl(); updateCounts(); }
+
+function renderWorksTbl(){
+  document.getElementById('w-count').textContent=works.length;
+  document.getElementById('works-tbody').innerHTML=works.map(w=>`
+    <tr>
+      <td class="thumb-cell">${w.thumb?`<img class="thumb-img" src="${w.thumb}" onerror="this.style.opacity='.2'">`:
+        `<div class="thumb-ph">${w.type==='video'?'▶':w.type==='photo'?'◈':'◉'}</div>`}</td>
+      <td style="font-weight:500">${w.title}</td>
+      <td style="color:var(--gold);font-size:.68rem">${w.cat}</td>
+      <td><span class="badge b-${w.type}">${w.type}</span></td>
+      <td style="color:var(--muted)">${w.year||'—'}</td>
+      <td><div class="td-act">
+        <button class="btn btn-xs btn-outline" onclick="editWork(${w.id})">Edit</button>
+        <button class="btn btn-xs btn-danger"  onclick="delWork(${w.id})">✕</button>
+      </div></td>
+    </tr>`).join('');
+}
+function renderDashTbl(){
+  document.getElementById('dash-tbody').innerHTML=works.slice(0,6).map(w=>`
+    <tr>
+      <td class="thumb-cell">${w.thumb?`<img class="thumb-img" src="${w.thumb}" onerror="this.style.opacity='.2'">`:
+        `<div class="thumb-ph">${w.type==='video'?'▶':'◈'}</div>`}</td>
+      <td>${w.title}</td>
+      <td style="color:var(--gold);font-size:.68rem">${w.cat}</td>
+      <td><span class="badge b-${w.type}">${w.type}</span></td>
+      <td><button class="btn btn-xs btn-danger" onclick="delWork(${w.id})">✕</button></td>
+    </tr>`).join('');
+}
+
+function showWorkForm(title='New Work'){
+  const f=document.getElementById('work-form');
+  f.style.display='block';
+  document.getElementById('wf-head').textContent=title;
+  setTimeout(()=>f.scrollIntoView({behavior:'smooth',block:'start'}),50);
+}
+function hideWorkForm(){
+  document.getElementById('work-form').style.display='none';
+  document.getElementById('w-eid').value='';
+  ['w-title','w-thumb','w-video','w-desc','w-year','w-client','w-tags'].forEach(id=>document.getElementById(id).value='');
+  ['w-te','w-to','w-ve','w-vo'].forEach(id=>document.getElementById(id).classList.remove('show'));
+  ['w-tp','w-vp'].forEach(id=>document.getElementById(id).innerHTML='Preview');
+  ['w-tb','w-vb'].forEach(id=>document.getElementById(id).innerHTML='');
+}
+function saveWork(){
+  const title=document.getElementById('w-title').value.trim();
+  if(!title){ toast('Enter a project title','error'); return; }
+  const catEl=document.getElementById('w-cat');
+  const catVal=catEl.value;
+  const catTxt=catEl.options[catEl.selectedIndex].text;
+  const rawThumb=document.getElementById('w-thumb').value.trim();
+  const svc=detectSvc(rawThumb);
+  const normThumb=rawThumb?normalizeUrl(rawThumb,svc):'';
+  const eid=parseInt(document.getElementById('w-eid').value);
+  const obj={
+    id:eid||Date.now(), title, cat:catTxt,
+    type:catVal==='photo'?'photo':catVal==='design'||catVal==='motion'?'design':'video',
+    thumb:normThumb, video:document.getElementById('w-video').value.trim(),
+    desc:document.getElementById('w-desc').value.trim(),
+    year:document.getElementById('w-year').value.trim()||new Date().getFullYear()+'',
+    client:document.getElementById('w-client').value.trim(),
+    tags:document.getElementById('w-tags').value.trim(),
+  };
+  if(eid) works=works.map(w=>w.id===eid?obj:w);
+  else if(document.getElementById('w-feat').value==='yes') works.unshift(obj);
+  else works.push(obj);
+  S.set('works',works); renderWorksTbl(); renderDashTbl(); updateCounts(); hideWorkForm(); toast('Work saved!');
+}
+function editWork(id){
+  const w=works.find(x=>x.id===id); if(!w) return;
+  goTabName('works'); showWorkForm('Edit Work');
+  document.getElementById('w-title').value=w.title;
+  document.getElementById('w-thumb').value=w.thumb||'';
+  document.getElementById('w-video').value=w.video||'';
+  document.getElementById('w-desc').value=w.desc||'';
+  document.getElementById('w-year').value=w.year||'';
+  document.getElementById('w-client').value=w.client||'';
+  document.getElementById('w-tags').value=w.tags||'';
+  document.getElementById('w-eid').value=w.id;
+  const catEl=document.getElementById('w-cat');
+  for(let i=0;i<catEl.options.length;i++) if(catEl.options[i].text===w.cat){catEl.selectedIndex=i;break;}
+  if(w.thumb) handleUrl({value:w.thumb},'w-tp','w-te','w-to','w-tb');
+}
+function delWork(id){
+  if(!confirm('Delete this work?')) return;
+  works=works.filter(w=>w.id!==id);
+  S.set('works',works); renderWorksTbl(); renderDashTbl(); updateCounts(); toast('Deleted');
+}
+function quickAdd(){
+  const url=document.getElementById('q-url').value.trim();
+  const title=document.getElementById('q-title').value.trim();
+  if(!url||!title){ toast('Fill in URL and Title','error'); return; }
+  const svc=detectSvc(url);
+  if(!svc||svc.type==='unknown'){ toast('Unsupported URL — check Media Sources guide','error'); return; }
+  const norm=normalizeUrl(url,svc);
+  const catEl=document.getElementById('q-cat');
+  const catVal=catEl.value; const catTxt=catEl.options[catEl.selectedIndex].text;
+  const isVid=svc.type==='video'||svc.type==='embed';
+  works.unshift({id:Date.now(),title,cat:catTxt,
+    type:catVal==='photo'?'photo':catVal==='design'||catVal==='motion'?'design':'video',
+    thumb:isVid?'':norm, video:isVid?url:'',
+    desc:'',year:new Date().getFullYear()+'',client:'',tags:catVal});
+  S.set('works',works); renderWorksTbl(); renderDashTbl(); updateCounts();
+  document.getElementById('q-url').value='';
+  document.getElementById('q-title').value='';
+  document.getElementById('q-prev').innerHTML='Preview';
+  document.getElementById('q-bdg').innerHTML='';
+  document.getElementById('q-ok').classList.remove('show');
+  toast('Work added! ✓');
+}
+
+// ─── SKILLS ────────────────────────────────
+let skills=[];
+function loadSkills(){ skills=S.get('skills',DEF_SKILLS); renderSkills(); }
+function renderSkills(){
+  document.getElementById('skills-list').innerHTML=skills.map((s,i)=>`
+    <div class="skill-row">
+      <input class="ico-inp" type="text" value="${s.icon}" placeholder="🎬" oninput="skills[${i}].icon=this.value">
+      <input type="text" value="${s.name}" placeholder="Skill name" oninput="skills[${i}].name=this.value">
+      <select oninput="skills[${i}].level=this.value">
+        ${['Expert','Advanced','Intermediate','Beginner'].map(l=>`<option${s.level===l?' selected':''}>${l}</option>`).join('')}
+      </select>
+      <div class="pct-wrap">
+        <input type="range" min="0" max="100" value="${s.pct}" oninput="skills[${i}].pct=+this.value;document.getElementById('p${i}').textContent=this.value+'%'">
+        <span class="pct-lbl" id="p${i}">${s.pct}%</span>
+      </div>
+      <button class="btn btn-xs btn-danger" onclick="delSkill(${i})">✕</button>
+    </div>`).join('');
+  document.getElementById('ds-skills').textContent=skills.length;
+}
+function addSkill(){ skills.push({icon:'⭐',name:'New Skill',level:'Advanced',pct:80}); renderSkills(); }
+function delSkill(i){ skills.splice(i,1); renderSkills(); }
+function saveSkills(){ S.set('skills',skills); document.getElementById('ds-skills').textContent=skills.length; toast('Skills saved!'); }
+
+// ─── EXPERIENCE ────────────────────────────
+let expData=[];
+function loadExp(){ expData=S.get('experience',DEF_EXP); renderExp(); }
+function renderExp(){
+  document.getElementById('exp-list').innerHTML=expData.map((e,i)=>`
+    <div class="exp-card">
+      <div class="exp-card-head"><span class="exp-card-num">Entry ${i+1}</span>
+        <button class="btn btn-xs btn-danger" onclick="delExp(${i})">✕ Remove</button></div>
+      <div class="r2 row">
+        <div class="field"><label>Period</label><input type="text" value="${e.year}" oninput="expData[${i}].year=this.value" placeholder="2022 — Present"></div>
+        <div class="field"><label>Role / Position</label><input type="text" value="${e.role}" oninput="expData[${i}].role=this.value" placeholder="Senior Editor"></div>
+      </div>
+      <div class="r1 row"><div class="field"><label>Company</label><input type="text" value="${e.company}" oninput="expData[${i}].company=this.value" placeholder="Company / Freelance"></div></div>
+      <div class="r1 row"><div class="field"><label>Description</label><textarea oninput="expData[${i}].desc=this.value">${e.desc}</textarea></div></div>
+    </div>`).join('');
+  document.getElementById('ds-exp').textContent=expData.length;
+}
+function addExp(){ expData.unshift({year:'2024 — Present',role:'New Role',company:'Company',desc:'Description...'}); renderExp(); }
+function delExp(i){ expData.splice(i,1); renderExp(); }
+function saveExp(){ S.set('experience',expData); toast('Experience saved!'); }
+
+// ─── SIMPLE SAVES ──────────────────────────
+function saveAbout(){
+  S.set('about',{name:document.getElementById('a-name').value,role:document.getElementById('a-role').value,years:document.getElementById('a-years').value,projects:document.getElementById('a-projects').value,bio:document.getElementById('a-bio').value,text:document.getElementById('a-text').value,photo:document.getElementById('a-photo').value});
+  toast('About saved!');
+}
+function saveContact(){
+  S.set('contact',{email:document.getElementById('c-email').value,phone:document.getElementById('c-phone').value,city:document.getElementById('c-city').value,status:document.getElementById('c-status').value});
+  toast('Contacts saved!');
+}
+function saveSite(){
+  S.set('site',{title:document.getElementById('s-title').value,logo:document.getElementById('s-logo').value,meta:document.getElementById('s-meta').value,color:document.getElementById('s-color').value,avail:document.getElementById('s-avail').value});
+  toast('Site settings saved!');
+}
+function saveStats(){
+  S.set('stats',{s1n:document.getElementById('st1n').value,s1l:document.getElementById('st1l').value,s2n:document.getElementById('st2n').value,s2l:document.getElementById('st2l').value,s3n:document.getElementById('st3n').value,s3l:document.getElementById('st3l').value});
+  toast('Stats saved!');
+}
+function saveSocial(){
+  S.set('social',{ig:document.getElementById('so-ig').value,tg:document.getElementById('so-tg').value,yt:document.getElementById('so-yt').value,vm:document.getElementById('so-vm').value,be:document.getElementById('so-be').value,li:document.getElementById('so-li').value});
+  toast('Social links saved!');
+}
+
+// ─── LOAD FORMS ────────────────────────────
+function loadForms(){
+  const ab=S.get('about',{}),ct=S.get('contact',{}),so=S.get('social',{}),st=S.get('stats',{}),si=S.get('site',{});
+  const set=(id,v)=>{ if(v&&document.getElementById(id)) document.getElementById(id).value=v; };
+  set('a-name',ab.name); set('a-role',ab.role); set('a-years',ab.years); set('a-projects',ab.projects);
+  set('a-bio',ab.bio); set('a-text',ab.text); set('a-photo',ab.photo);
+  set('c-email',ct.email); set('c-phone',ct.phone); set('c-city',ct.city);
+  set('so-ig',so.ig); set('so-tg',so.tg); set('so-yt',so.yt); set('so-vm',so.vm); set('so-be',so.be); set('so-li',so.li);
+  set('st1n',st.s1n); set('st1l',st.s1l); set('st2n',st.s2n); set('st2l',st.s2l); set('st3n',st.s3n); set('st3l',st.s3l);
+  set('s-title',si.title); set('s-logo',si.logo); set('s-meta',si.meta); set('s-color',si.color); set('s-avail',si.avail);
+}
+function updateCounts(){
+  document.getElementById('ds-works').textContent=works.length;
+  document.getElementById('ds-skills').textContent=skills.length;
+  document.getElementById('ds-exp').textContent=expData.length;
+  document.getElementById('w-count').textContent=works.length;
+}
+
+// ─── SECURITY ──────────────────────────────
+function changePass(){
+  const cur=document.getElementById('sec-cur').value,nw=document.getElementById('sec-new').value,cf=document.getElementById('sec-conf').value;
+  const msg=document.getElementById('sec-msg');
+  const show=(txt,ok)=>{ msg.style.display='block'; msg.style.background=ok?'rgba(39,174,96,.08)':'rgba(192,57,43,.08)'; msg.style.border=ok?'1px solid rgba(39,174,96,.25)':'1px solid rgba(192,57,43,.25)'; msg.style.color=ok?'#6ddc9a':'#e07070'; msg.textContent=txt; };
+  if(cur!==getPass()){ show('⚠ Current password wrong',false); return; }
+  if(nw.length<6){ show('⚠ Min 6 characters',false); return; }
+  if(nw!==cf){ show('⚠ Passwords do not match',false); return; }
+  localStorage.setItem(PK,nw);
+  show('✓ Password updated!',true);
+  document.getElementById('sec-cur').value=''; document.getElementById('sec-new').value=''; document.getElementById('sec-conf').value='';
+}
+function exportData(){
+  const all={works:S.get('works',DEF_WORKS),skills:S.get('skills',DEF_SKILLS),experience:S.get('experience',DEF_EXP),about:S.get('about',{}),contact:S.get('contact',{}),social:S.get('social',{}),site:S.get('site',{}),stats:S.get('stats',{})};
+  const a=document.createElement('a');
+  a.href='data:application/json,'+encodeURIComponent(JSON.stringify(all,null,2));
+  a.download='rodion-backup.json'; a.click(); toast('Backup exported!');
+}
+function importData(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>{ try{ const d=JSON.parse(ev.target.result); Object.entries(d).forEach(([k,v])=>S.set(k,v)); init(); toast('Imported!'); }catch{ toast('Invalid JSON','error'); } };
+  r.readAsText(f);
+}
+function resetAll(){
+  if(!confirm('Reset ALL content to defaults?')) return;
+  ['works','skills','experience','about','contact','social','site','stats'].forEach(k=>localStorage.removeItem('p_'+k));
+  init(); toast('Reset to defaults');
+}
+
+// ─── INIT ──────────────────────────────────
+function init(){ loadWorks(); loadSkills(); loadExp(); loadForms(); }
+</script>
+</body>
+</html>
